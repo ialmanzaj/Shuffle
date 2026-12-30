@@ -101,6 +101,27 @@ final class CardStackViewTests: XCTestCase {
     XCTAssertEqual(stack.undo(animated: false), .accepted(cardID: 1))
   }
 
+  func testSwipeDurationAppliesToRetainedAndNewCards() throws {
+    let (window, stack) = fixture(); defer { window.isHidden = true }
+    try stack.updateCards([1, 2, 3])
+    let card = try XCTUnwrap(stack.card(for: 1))
+    let original = card.animationOptions.totalSwipeDuration
+    XCTAssertEqual(stack.updateConfiguration(.init(verticalSpacing: 10)), .applied)
+    XCTAssertEqual(card.animationOptions.totalSwipeDuration, original)
+
+    XCTAssertEqual(stack.updateConfiguration(.init(swipeDuration: 0.25)), .applied)
+    XCTAssertTrue(stack.card(for: 1) === card)
+    XCTAssertEqual(card.animationOptions.totalSwipeDuration, 0.25)
+    stack.swipe(.left, animated: false)
+    XCTAssertEqual(try XCTUnwrap(stack.card(for: 3)).animationOptions.totalSwipeDuration, 0.25)
+  }
+
+  func testInvalidSwipeDurationKeepsTheCardsOwn() {
+    for value in [0, -1, TimeInterval.nan, .infinity] {
+      XCTAssertNil(CardStackConfiguration(swipeDuration: value).swipeDuration)
+    }
+  }
+
   func testLatestConfigurationAppliesWhenDragSettlesOffscreen() throws {
     let (window, stack) = fixture(); defer { window.isHidden = true }
     try stack.updateCards([1, 2, 3])

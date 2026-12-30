@@ -247,6 +247,7 @@ public final class CardStackView<CardID: Hashable>: UIView, SwipeCardDelegate {
       }
       if let card = cards[id] {
         card.swipeDirections = SwipeDirection.allDirections.filter { configuration.allowedDirections.contains($0) }
+        if let duration = configuration.swipeDuration { card.animationOptions.totalSwipeDuration = duration }
         bringSubviewToFront(card)
       }
     }

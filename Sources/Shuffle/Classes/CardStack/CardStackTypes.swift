@@ -30,12 +30,17 @@ public struct CardStackConfiguration: Equatable {
   public let scaleStep: CGFloat
   public let verticalSpacing: CGFloat
   public let allowedDirections: Set<SwipeDirection>
+  /// How long a card takes to leave after a command or a slow drag, in seconds. The stack accepts no other
+  /// command meanwhile. `nil` keeps each card's own `animationOptions.totalSwipeDuration`.
+  public let swipeDuration: TimeInterval?
 
   public init(visibleCardCount: Int = 2, scaleStep: CGFloat = 0.05,
-              verticalSpacing: CGFloat = 0, allowedDirections: Set<SwipeDirection> = [.left, .right]) {
+              verticalSpacing: CGFloat = 0, allowedDirections: Set<SwipeDirection> = [.left, .right],
+              swipeDuration: TimeInterval? = nil) {
     self.visibleCardCount = max(1, visibleCardCount)
     self.scaleStep = scaleStep.isFinite ? min(1, max(0, scaleStep)) : 0.05
     self.verticalSpacing = verticalSpacing.isFinite ? max(0, verticalSpacing) : 0
     self.allowedDirections = allowedDirections
+    self.swipeDuration = swipeDuration.flatMap { $0.isFinite && $0 > 0 ? $0 : nil }
   }
 }
