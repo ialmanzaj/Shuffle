@@ -25,6 +25,9 @@ that provide content in the embedding application. This API does not manage Swif
 Rejection changes neither IDs nor history. Reasons are busy, empty, nothingToUndo, notVisible,
 and disallowedDirection. Swipe directions are validated against configuration.
 
+The stack is busy until the card has left. `configuration.swipeDuration` shortens or lengthens that
+exit; without it each card keeps its own `animationOptions.totalSwipeDuration`.
+
 State contains currentCardID, remainingCardIDs, canUndo and phase (idle/dragging/animating).
 `canUndo` describes available history while idle; a detached stack still rejects commands.
 Commands issued from any notification callback are rejected as busy. Dispatch a subsequent
